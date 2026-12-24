@@ -1,5 +1,5 @@
 from flask import Flask, request, jsonify
-import sqlite3
+import sqlite3, os
 
 app = Flask(__name__)
 
@@ -13,6 +13,10 @@ def init_db():
     conn.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, email TEXT)")
     conn.commit()
     conn.close()
+
+@app.route("/")
+def home():
+    return jsonify({"message": "REST API is running", "endpoints": ["/users"]})
 
 @app.route("/users", methods=["POST"])
 def create_user():
@@ -48,6 +52,7 @@ def delete_user(id):
     conn.close()
     return jsonify({"message": "User deleted"})
 
+init_db()
+
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
